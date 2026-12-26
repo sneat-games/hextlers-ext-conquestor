@@ -15,7 +15,7 @@ Check a knight’s proposed attack against a single structure.
 
 ## Problem
 
-A player needs to know whether a declaration is legal and why. A creator needs a reproducible counterexample when a change disagrees with that rule. This is a draft Conquestor experiment from [§16](https://github.com/sneat-games/hextlers/blob/892badbc95e16f8582d4790f5406fe2fc4f7c954/docs/master-brief.md#16-mandatory-mvp-extension-hextlers-conquestor). It resolves no damage.
+A player needs to know whether a declaration is legal and why. A creator needs a reproducible counterexample when a change disagrees with that rule. This is a draft Conquestor experiment from [§16](https://github.com/sneat-games/hextlers/blob/892badbc95e16f8582d4790f5406fe2fc4f7c954/docs/master-brief.md#16-mandatory-mvp-extension-hextlers-conquestor). The duel declares intent. The match layer resolves a successful siege.
 
 ## Behavior
 
@@ -42,7 +42,21 @@ A declaration consumes the slot and emits exactly one `attack.declared` event ti
 
 Execute the embedded pack headlessly with read-only facts. Reject invalid proposals and interpreter errors without partial effects. The CLI must report a machine-readable decision, next slot and ordered events for a valid scenario, even when denied. Invalid input or validation failure must return non-zero. Validation compares every decision, slot and event outcome to an executable Lean model and fails on missing, duplicate, malformed or extra rows.
 
+#### REQ: siege
+
+In local games each site holds at most one knight. Each connecting road directly joins neighbouring sites. One action per turn. Moving a knight to an empty position or into a friendly habitation consumes that turn. A flag shows its level. The effective defence is habitation level plus that knight’s rank, zero if absent.
+
+Add all friendly knight ranks directly connected to the enemy target by a single road each. Any player’s road qualifies. A chain never qualifies. Require strictly greater strength and a settlement or city. Resolve the selected duel primitive with the combined power capped at three and the unmodified target. Both gates must pass. An override replaces the duel only. Two level-one knights can beat a bare settlement. A lone one cannot. The lowest site index leads. Raze the habitation, remove any guard and move that same knight onto the site. Others remain.
+
+On their turn any player can instead delete one own road. Lose the piece permanently. Never return it to supply, shift it or refund it. Building a new road later requires a fresh piece. Derive the new menu at the next turn. These operations are companion functions in the pinned attack module. The Standard match supplies board invariants and calls them only when enabled.
+
 ## Acceptance Criteria
+
+### AC: siege
+
+**Given** zero through eighteen attack power, base one through three and guard zero through three, **when** checking all 228 combinations, **then** Lean agrees with Starlark and a non-strict comparison breaks the test. Verify road ownership, approach delay, garrison removal, advance and supply conservation on the integrated board.
+
+
 
 ### AC: boundaries
 
@@ -74,7 +88,7 @@ The event records the four immutable facts. The fifth argument is the slot's pri
 
 ## Open Questions
 
-How should adjacency be derived across board edges, when is the slot renewed and what costs, defences, damage and reconstruction make play fair? Evaluate [the proposed destruction and knight relocation](https://github.com/sneat-games/hextlers/blob/892badbc95e16f8582d4790f5406fe2fc4f7c954/docs/decisions.md#d7-proposed-conquest-outcome--2026-12-26) after successful conquest in M3b. These are outside this declaration experiment.
+What rebuilding costs best balance the local rules? Extend [the proposed destruction and knight relocation](https://github.com/sneat-games/hextlers/blob/892badbc95e16f8582d4790f5406fe2fc4f7c954/docs/decisions.md#d7-proposed-conquest-outcome--2026-12-26) after successful conquest in M3b. The original declaration fixtures remain stable.
 
 ---
 *This document follows the https://specscore.org/feature-specification*

@@ -69,6 +69,13 @@ def verify(work, host):
     # Delete only the bundled snapshot in the disposable archive.
     shutil.rmtree(destination)
     shutil.copytree(PACK, destination)
+    # specscore:verifies feature/conquestor-attack#ac:siege
+    shutil.copy(ROOT / "scripts/siege.go", work)
+    model = run("lean", "-DwarningAsError=true", "--run", "pack/Attack.lean", "siege")
+    rows = run("go", "run", "siege.go", cwd=work)
+    changed = run("go", "run", "siege.go", "mutant", cwd=work)
+    require(len(rows.splitlines()) == 228 and model.endswith("\n" + rows), "Siege mismatch")
+    require("3 2 1 false" in rows and "3 2 1 true" in changed, "Missing tie mutant")
     cli = work / "hextler"
 
     def compile_cli():
