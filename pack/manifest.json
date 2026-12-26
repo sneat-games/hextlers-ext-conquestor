@@ -1,0 +1,17 @@
+{
+  "id": "conquestor",
+  "revision": 1,
+  "provides": ["combat.structure-attacks@1"],
+  "requires": ["military.knight-levels@1", "structures.settlements@1", "structures.cities@1"],
+  "rule": "conquestor-attack#req:declare",
+  "action": {
+    "name": "attack",
+    "inputs": [["1","2","3"], ["settlement","city","metropolis"], ["adjacent","distant"], ["enemy","own"]],
+    "accept": "declared",
+    "reject": ["own", "distant", "protected", "level"],
+    "event": "attack.declared",
+    "metric": "conquestor.declarations"
+  },
+  "proofs": ["success", "rejection", "once", "levelFloor", "noLevelOne"],
+  "successes": 3
+}
