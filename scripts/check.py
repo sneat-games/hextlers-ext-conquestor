@@ -60,11 +60,14 @@ def verify(work, host):
         path = "pack/" + filename
         require(f"{tag} feature/{RULE}" in (ROOT / path).read_text().splitlines(), path)
         require("spec/features/" + RULE in run("specscore", "code", "deps", "--check", "--path", path).split(), path)
-    for name in ("go.mod", "go.sum", "lean-toolchain"):
-        shutil.copy(host / name, work)
-    for name in ("packs", "cmd", "engine", "internal"):
-        shutil.copytree(host / name, work / name, ignore=shutil.ignore_patterns(ID) if name == "packs" else None)
+    require(manifest["action"]["metric"] == "conquestor.declarations", "Wrong metric")
+    archive = work / "host.tar"
+    run("git", "archive", "--output", archive, sha, "go.mod", "go.sum", "lean-toolchain",
+        "cmd", "engine", "internal", "packs", cwd=host)
+    run("tar", "-xf", archive, cwd=work)
     destination = work / "packs" / ID
+    # Delete only the bundled snapshot in the disposable archive.
+    shutil.rmtree(destination)
     shutil.copytree(PACK, destination)
     cli = work / "hextler"
 
@@ -75,6 +78,7 @@ def verify(work, host):
     selected = json.loads(run(cli, "compose", cwd=work))
     pins = {item["id"]: item["sha256"] for item in selected["packs"]}
     require(selected["actions"][ACTION] == RULE and pins[ID] == fingerprint(), "Wrong compiled pack")
+    run(cli, ACTION, "invalid", cwd=work, failure="expected")
     report = json.loads(run(cli, "validate", ACTION, cwd=work))
     require(report == {"cases":72, "evaluations":36, "declared":3}, report)
     # Independent examples catch matching model and policy mistakes.
@@ -84,6 +88,11 @@ def verify(work, host):
     for args in itertools.product(*domains, ("ready", "spent")):
         result = json.loads(run(cli, ACTION, *args, cwd=work))
         counts[result["decision"]] += 1
+        rank, target, distance, owner, slot = args
+        expected = ("spent" if slot == "spent" else "own" if owner == "own" else
+                    "distant" if distance == "distant" else "protected" if target == "metropolis" else
+                    "level" if int(rank) < {"settlement":2, "city":3}[target] else "declared")
+        require(result["decision"] == expected, (args, expected, result))
         if result["events"]:
             accepted.add(args)
             require(result["events"] == [{"rule": RULE, "kind": "attack.declared",

@@ -20,8 +20,12 @@ Use Go 1.27.3, Lean 4.36.0, Specs Core CLI 0.68.1 and Python 3.10 or later. Give
 python3 scripts/check.py /path/to/hextlers
 ```
 
-The check copies the host into a temporary directory, substitutes this pack, builds the real hextler CLI and verifies the selected fingerprint against the files here. Lean and Starlark must agree on all 72 attack fixtures with three declarations. A second build deliberately changes the policy and must fail at the expected input. The model's proofs do not cover the runtime. Never run untrusted models on a machine with credentials.
+The check exports the exact host commit into a temporary directory, substitutes this pack, builds the real hextler CLI and verifies the selected fingerprint against the files here. The host and Starlark together must agree with Lean on all 72 attack fixtures with three declarations. Only 36 ready slots invoke Starlark. The bundled CLI runs from a temporary host root. Use the Python command above in this repository. A second build deliberately changes the policy and must fail at the expected input. The model's proofs do not cover the runtime. Never run untrusted models on a machine with credentials.
 
 ## Contributing
 
 Update the requirement, manifest revision, proofs, policy and counterexamples together. Use a reviewed pull request with green CI. Coordinate changes to the game lock separately after merge. Keep the host pinned to a reviewed main revision. See [the product record](https://github.com/sneat-games/hextlers/blob/main/docs/progress.md) for milestones and reviews. Source is licensed under [AGPL-3.0-only](LICENSE). No third-party art or branding rights are granted.
+
+## Review evidence
+
+[First review](https://github.com/sneat-games/hextlers-ext-conquestor/commit/fa271e572ce8ec6f4191ace3628d7ea7943aa8b4#commitcomment-217291715) and [verification](https://github.com/sneat-games/hextlers-ext-conquestor/commit/2ce27c8ca21c0a462cd94da9a8ddd91ec7b87f67#commitcomment-217291801) by Claude Opus 5.6 on 2026-12-26. Fixed the host pin mismatch, enforced ancestry and checked literal moves and refusal counts. Follow-up checks verify every decision, invalid input and the metric name against an exported host commit. Full host safety, metrics and citation probes live in [the pinned host suite](https://github.com/sneat-games/hextlers/blob/892badbc95e16f8582d4790f5406fe2fc4f7c954/scripts/check.sh). The CI workflow retains the host’s exact action SHAs. Version labels are omitted to avoid unverified mappings.
