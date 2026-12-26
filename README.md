@@ -2,7 +2,7 @@
 
 The source repository for the `conquestor` extension to [Hextlers](https://github.com/sneat-games/hextlers). The working title may change before release. This is a trusted, early rule experiment. No marketplace listing or playability claim.
 
-A knight needs at least one level more than the habitation. A settlement requires level two or three, a city requires three, and a metropolis stays protected. The knight must be adjacent and the target must belong to another player. This action declares an attack. It never destroys a building. The pinned host provides the [Cities & Knights](https://github.com/sneat-games/hextlers-ext-cities-and-knights) capabilities.
+In a duel a knight needs at least one level more than the habitation. A settlement requires level two or three, a city requires three, and a metropolis stays protected. The knight must be adjacent and the target must belong to another player. This action declares an attack. It never destroys a building. The pinned host provides the [Cities & Knights](https://github.com/sneat-games/hextlers-ext-cities-and-knights) capabilities.
 
 | Contract | Source |
 | --- | --- |
@@ -11,6 +11,8 @@ A knight needs at least one level more than the habitation. A settlement require
 | Formal model | [Lean 4](pack/Attack.lean) |
 | Policy | [Starlark](pack/attack.star) |
 | Conformance | [Tests](scripts/check.py) and [host revision](host.txt) |
+
+In a [combined siege](spec/features/conquestor-attack/README.md#req-siege) add directly connected attackers, regardless of road owner. Beat the habitation plus its guard. The leading knight advances into the ruins. A player may sacrifice an owned road on their own turn. The separate siege comparator checks all 228 strength cases, including a tie mutant. The original CLI exercises the duel alone.
 
 ## Verify a trusted checkout
 
