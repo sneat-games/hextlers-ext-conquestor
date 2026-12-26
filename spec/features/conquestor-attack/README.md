@@ -15,7 +15,7 @@ Check a knight’s proposed attack against a single structure.
 
 ## Problem
 
-A player needs to know whether a declaration is legal and why. A creator needs a reproducible counterexample when a change disagrees with that rule. This is a draft Conquestor experiment from [§16](https://github.com/sneat-games/hextlers/blob/892badbc95e16f8582d4790f5406fe2fc4f7c954/docs/master-brief.md#16-mandatory-mvp-extension-hextlers-conquestor). It resolves no damage.
+A player needs to know whether a declaration is legal and why. A creator needs a reproducible counterexample when a change disagrees with that rule. This is a draft Conquestor experiment from [§16](https://github.com/sneat-games/hextlers/blob/892badbc95e16f8582d4790f5406fe2fc4f7c954/docs/master-brief.md#16-mandatory-mvp-extension-hextlers-conquestor). The duel declares intent. The match layer resolves a successful siege.
 
 ## Behavior
 
@@ -42,7 +42,29 @@ A declaration consumes the slot and emits exactly one `attack.declared` event ti
 
 Execute the embedded pack headlessly with read-only facts. Reject invalid proposals and interpreter errors without partial effects. The CLI must report a machine-readable decision, next slot and ordered events for a valid scenario, even when denied. Invalid input or validation failure must return non-zero. Validation compares every decision, slot and event outcome to an executable Lean model and fails on missing, duplicate, malformed or extra rows.
 
+#### REQ: siege
+
+On a player's turn either move one knight by ID or move an entire army one road to a friendly or empty neighbouring site. Join any friendly knights already there. Entering a friendly habitation reinforces its defence. Use a flag showing the sum of all defending ranks. Movement spends a turn and never includes an attack.
+
+Sum all friendly ranks directly connected to the enemy target by one road each. Any player’s road qualifies. A chain never qualifies. Require strictly greater strength than the habitation level plus every defending rank. Metropolises are immune. For a structure also require the selected duel to approve the combined power capped at three against the base target. An override replaces that primitive. Two level-one knights beat a bare settlement. A lone one cannot. Always raze a conquered habitation. Resolve the whole garrison under the field rule.
+
+On their turn any player can instead delete one own road. Lose the piece permanently. Never return it to supply, shift it or refund it. Building a new road later requires a fresh piece. Derive a new menu on every turn.
+
+#### REQ: field
+
+An army outside a habitation has defence equal to its combined ranks. Apply the same road, strength and one-action rules, independently of structure overrides. A tie fails. Empty sites are never targets. Apply losses individually to every defeated knight, including garrisons. Rank one dies. Ranks two and three change colour and lose exactly one rank, staying on site with the same ID. Conversion always succeeds. There is no separate knight stock limit.
+
+If any defenders survive, attackers stay put. Otherwise advance the knight with lowest ID on the lowest contributing site. A captured site belongs to the winner in either case. Other participants do not move. Use unique positive knight IDs. Zero selects the whole army for movement and indicates no advance for battle. The Standard match supplies a fresh board, unique direct edges, the selected duel callback returning Boolean and one action per turn. Both profiles include the Cities & Knights development provider. Across 48 turns total ranks cannot exceed 48, starting from no knights and adding at most one per turn.
+
 ## Acceptance Criteria
+
+### AC: field
+
+**Given** a stronger adjacent army, **when** resolving battle, **then** remove every rank one and convert each rank two or three to one or two. Check mixed and total losses, movement of an individual or group, both ownerships, identity and garrison destruction.
+
+### AC: siege
+
+**Given** power and defence ranks zero through 48 and bases zero through three, **when** checking all 9,604 combinations, **then** Lean agrees with Starlark. Reject tie, empty-target and demotion mutations. Verify combined adjacent attacks, chain exclusion and permanent road loss.
 
 ### AC: boundaries
 
@@ -74,7 +96,7 @@ The event records the four immutable facts. The fifth argument is the slot's pri
 
 ## Open Questions
 
-How should adjacency be derived across board edges, when is the slot renewed and what costs, defences, damage and reconstruction make play fair? Evaluate [the proposed destruction and knight relocation](https://github.com/sneat-games/hextlers/blob/892badbc95e16f8582d4790f5406fe2fc4f7c954/docs/decisions.md#d7-proposed-conquest-outcome--2026-12-26) after successful conquest in M3b. These are outside this declaration experiment.
+What rebuilding costs best balance the local rules?
 
 ---
 *This document follows the https://specscore.org/feature-specification*

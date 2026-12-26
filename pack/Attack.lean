@@ -82,7 +82,38 @@ def reason : Decision → String
   | .spent => "spent" | .own => "own" | .distant => "distant"
   | .immune => "protected" | .level => "level" | .declared => "declared"
 
-def main : IO Unit := do
+-- specscore:formalizes feature/conquestor-attack#req:siege
+def siege (power base guard : Nat) : Bool :=
+  base != 3 && decide (0 < base + guard) && decide (power > base + guard)
+
+theorem siegeLaw (p b g : Nat) :
+    siege p b g = true ↔ (b ≠ 3 ∧ 0 < b + g) ∧ p > b + g := by
+  simp [siege]
+
+theorem cutSupply (used lost : Nat) :
+    (used + 1) + lost = used + (lost + 1) := by omega
+
+-- specscore:formalizes feature/conquestor-attack#req:field
+def remaining (rank : Nat) := rank - 1
+theorem fieldLoss (rank : Nat) (h : 0 < rank) :
+    (remaining rank = 0 ↔ rank = 1) ∧ remaining rank + 1 = rank := by
+  unfold remaining
+  omega
+
+def advance (guards : List Nat) (leader : Nat) : Option Nat :=
+  if guards.any (fun g => remaining g > 0) then none else some leader
+
+theorem hold (guards : List Nat) (leader : Nat) :
+    advance guards leader = none ↔ ∃ g ∈ guards, remaining g > 0 := by
+  simp [advance, Nat.pos_iff_ne_zero]
+
+def main (args : List String) : IO Unit := do
+  if args == ["siege"] then
+    for p in [:49] do
+      for b in [:4] do
+        for g in [:49] do
+          IO.println s!"{p} {b} {g} {siege p b g} {remaining (g % 4)}"
+    return
   for r in [Rank.one, .two, .three] do
     for t in [Target.city, .settlement, .metropolis] do
       for a in [true, false] do

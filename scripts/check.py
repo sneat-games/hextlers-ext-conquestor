@@ -61,6 +61,7 @@ def verify(work, host):
         require(f"{tag} feature/{RULE}" in (ROOT / path).read_text().splitlines(), path)
         require("spec/features/" + RULE in run("specscore", "code", "deps", "--check", "--path", path).split(), path)
     require(manifest["action"]["metric"] == "conquestor.declarations", "Wrong metric")
+    require("-- specscore:formalizes feature/conquestor-attack#req:field" in (PACK / "Attack.lean").read_text(), "Missing field model")
     archive = work / "host.tar"
     run("git", "archive", "--output", archive, sha, "go.mod", "go.sum", "lean-toolchain",
         "cmd", "engine", "internal", "packs", cwd=host)
@@ -69,6 +70,26 @@ def verify(work, host):
     # Delete only the bundled snapshot in the disposable archive.
     shutil.rmtree(destination)
     shutil.copytree(PACK, destination)
+    # specscore:verifies feature/conquestor-attack#ac:siege
+    shutil.copy(ROOT / "scripts/siege.go", work)
+    model = run("lean", "-DwarningAsError=true", "--run", "pack/Attack.lean", "siege")
+    rows = run("go", "run", "siege.go", cwd=work)
+    changed = run("go", "run", "siege.go", "mutant", cwd=work)
+    require(len(rows.splitlines()) == 9604 and model.endswith("\n"+rows), "Siege mismatch")
+    require("3 2 1 false 0" in rows.splitlines() and "3 2 1 true 0" in changed.splitlines()
+            and rows != changed, "Missing tie mutant")
+    for mutant in ("demote", "empty"):
+        require(run("go", "run", "siege.go", mutant, cwd=work) != rows, mutant)
+    shutil.copy(ROOT / "scripts/board.star", work)
+    run("go", "run", "siege.go", "boards", cwd=work)
+    proof = work / "Check.lean"
+    proof.write_text((PACK/"Attack.lean").read_text() + "\n" + "\n".join(
+        "#print axioms " + n for n in ("hold", "fieldLoss", "siegeLaw", "cutSupply")))
+    verified = run("lean", "-DwarningAsError=true", proof, cwd=work)
+    for name in ("hold", "fieldLoss", "siegeLaw", "cutSupply"):
+        ax = "propext, Quot.sound" if name == "cutSupply" else "propext, Classical.choice, Quot.sound"
+        require(f"'{name}' depends on axioms: [{ax}]" in verified.splitlines(), name)
+    print("9604 strength and loss cells, army examples and three negative controls passed")
     cli = work / "hextler"
 
     def compile_cli():
