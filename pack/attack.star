@@ -15,7 +15,28 @@ def propose(level, target, distance, owner):
 # specscore:implements feature/conquestor-attack#req:siege
 # The board host supplies unique, undirected road edges between neighbours.
 def siege(power, base, guard):
-    return base != 3 and power > base + guard
+    return base != 3 and base + guard > 0 and power > base + guard
+
+# specscore:implements feature/conquestor-attack#req:field
+def remaining(rank):
+    return max(0, rank - 1)
+
+def strength(army):
+    power = 0
+    for _, rank in army:
+        power += rank
+    return power
+
+def transfers(s, a, b):
+    player = s["p"]
+    src, dst = s["sites"][a], s["sites"][b]
+    if src[0] != player or dst[0] not in (0, player):
+        return []
+    army = src[2]
+    choices = [["move", a, b, kid] for kid, _ in army]
+    if len(army) > 1:
+        choices.append(["move", a, b, 0])
+    return choices
 
 def campaign(s, ask):
     player = s["p"]
@@ -24,37 +45,57 @@ def campaign(s, ask):
     for a, b, owner in s["roads"]:
         if owner == player:
             out.append(["remove", a, b])
+        out.extend(transfers(s, a, b))
+        out.extend(transfers(s, b, a))
     for target, site in enumerate(sites):
-        owner, base, _, guard = site
-        if not base or owner == player:
+        owner, base, defenders = site
+        if owner in (0, player):
             continue
         force = []
         for a, b, _ in s["roads"]:
             if a != target and b != target:
                 continue
             i = b if a == target else a
-            if sites[i][0] == player and sites[i][3]:
+            if sites[i][0] == player and sites[i][2]:
                 force.append(i)
         power = 0
         for i in force:
-            power += sites[i][3]
-        if siege(power, base, guard):
-            kind = "city" if base == 2 else "settlement"
-            if ask("attack", str(min(3, power)), kind, "adjacent", "enemy"):
-                out.append(["attack", min(force), target, power, base + guard, sorted(force)])
+            power += strength(sites[i][2])
+        guard = strength(defenders)
+        if not siege(power, base, guard):
+            continue
+        if base:
+            structure = "city" if base == 2 else "settlement"
+            if ask("attack", str(min(3, power)), structure, "adjacent", "enemy") != True:
+                continue
+        survivors = [[kid, remaining(rank)] for kid, rank in defenders if remaining(rank)]
+        kind = "attack" if base else ("capture" if survivors else "defeat")
+        source = min(force)
+        lead = 0 if survivors else min([k for k, _ in sites[source][2]])
+        out.append([kind, source, target, power, base + guard, sorted(force), lead, survivors])
     return out
 
-# Only consume a fresh entry from campaign. The caller commits the new board atomically.
+def transfer(sites, a, b, who):
+    src, dst = sites[a], sites[b]
+    dst[0] = src[0]
+    dst[2].extend([knight for knight in src[2] if not who or knight[0] == who])
+    src[2] = [knight for knight in src[2] if who and knight[0] != who]
+    if not src[1] and not src[2]:
+        src[0] = 0
+
+# Only consume a fresh entry from campaign. The caller commits atomically.
 def resolve(s, move):
     kind, a, b = move[:3]
     player = s["p"]
+    sites = s["sites"]
     if kind == "remove":
         s["roads"].remove([a, b, player])
         s["lost"][player] += 1
-    elif kind == "attack":
-        sites = s["sites"]
-        owner, home, knight, level = sites[a]
-        sites[b] = [owner, 0, knight, level]
-        sites[a] = [owner if home else 0, home, 0, 0]
+    elif kind == "move":
+        transfer(sites, a, b, move[3])
+    elif kind in ("attack", "defeat", "capture"):
+        sites[b] = [player, 0, move[7]]
+        if move[6]:
+            transfer(sites, a, b, move[6])
     else:
         fail("unknown combat action")

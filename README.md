@@ -12,7 +12,7 @@ In a duel a knight needs at least one level more than the habitation. A settleme
 | Policy | [Starlark](pack/attack.star) |
 | Conformance | [Tests](scripts/check.py) and [host revision](host.txt) |
 
-In a [combined siege](spec/features/conquestor-attack/README.md#req-siege) add directly connected attackers, regardless of road owner. Beat the habitation plus its guard. The leading knight advances into the ruins. A player may sacrifice an owned road on their own turn. The separate siege comparator checks all 228 strength cases, including a tie mutant. The original CLI exercises the duel alone.
+In a [combined siege](spec/features/conquestor-attack/README.md#req-siege) add directly connected attackers, regardless of road owner. Beat the habitation plus its guard. Resolve every defender, including guards. Rank one dies, stronger knights lose one rank and change colour. Only advance the lead knight if none survive. Move a knight or the whole army across a direct road on its own turn. A player may sacrifice an owned road on their own turn. The separate siege comparator checks all 9,604 strength cases, including a tie mutant. The original CLI exercises the duel alone.
 
 ## Verify a trusted checkout
 
