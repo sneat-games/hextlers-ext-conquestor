@@ -94,7 +94,7 @@ def resolve(s, move):
     elif kind == "move":
         transfer(sites, a, b, move[3])
     elif kind in ("attack", "defeat", "capture"):
-        sites[b] = [player, 0, move[7]]
+        sites[b] = [player, 0, [list(k) for k in move[7]]]
         if move[6]:
             transfer(sites, a, b, move[6])
     else:
