@@ -61,6 +61,7 @@ def verify(work, host):
         require(f"{tag} feature/{RULE}" in (ROOT / path).read_text().splitlines(), path)
         require("spec/features/" + RULE in run("specscore", "code", "deps", "--check", "--path", path).split(), path)
     require(manifest["action"]["metric"] == "conquestor.declarations", "Wrong metric")
+    require("-- specscore:formalizes feature/conquestor-attack#req:field" in (PACK / "Attack.lean").read_text(), "Missing field model")
     archive = work / "host.tar"
     run("git", "archive", "--output", archive, sha, "go.mod", "go.sum", "lean-toolchain",
         "cmd", "engine", "internal", "packs", cwd=host)

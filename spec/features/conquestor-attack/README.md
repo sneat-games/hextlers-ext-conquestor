@@ -54,7 +54,7 @@ On their turn any player can instead delete one own road. Lose the piece permane
 
 An army outside a habitation has defence equal to its combined ranks. Apply the same road, strength and one-action rules, independently of structure overrides. A tie fails. Empty sites are never targets. Apply losses individually to every defeated knight, including garrisons. Rank one dies. Ranks two and three change colour and lose exactly one rank, staying on site with the same ID. Conversion always succeeds. There is no separate knight stock limit.
 
-If any defenders survive, attackers stay put. Otherwise advance the knight with lowest ID on the lowest contributing site. A captured site belongs to the winner in either case. Other participants do not move. The Standard match supplies a fresh board, unique direct edges, the selected duel callback returning Boolean and one action per turn. Both profiles include the Cities & Knights development provider. Across 48 turns total ranks cannot exceed 48, starting from no knights and adding at most one per turn.
+If any defenders survive, attackers stay put. Otherwise advance the knight with lowest ID on the lowest contributing site. A captured site belongs to the winner in either case. Other participants do not move. Use unique positive knight IDs. Zero selects the whole army for movement and indicates no advance for battle. The Standard match supplies a fresh board, unique direct edges, the selected duel callback returning Boolean and one action per turn. Both profiles include the Cities & Knights development provider. Across 48 turns total ranks cannot exceed 48, starting from no knights and adding at most one per turn.
 
 ## Acceptance Criteria
 

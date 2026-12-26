@@ -93,6 +93,7 @@ theorem siegeLaw (p b g : Nat) :
 theorem cutSupply (used lost : Nat) :
     (used + 1) + lost = used + (lost + 1) := by omega
 
+-- specscore:formalizes feature/conquestor-attack#req:field
 def remaining (rank : Nat) := rank - 1
 theorem fieldLoss (rank : Nat) (h : 0 < rank) :
     (remaining rank = 0 ↔ rank = 1) ∧ remaining rank + 1 = rank := by
