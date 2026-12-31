@@ -60,7 +60,7 @@ The garrison defends its own habitation with every rank, ready or not. Its knigh
 
 #### REQ: displace-outside
 
-In classic Cities games with progress decks, Standard's rule for [displacing a knight](https://github.com/sneat-games/hextlers-ext-standard/blob/main/spec/features/local-match/README.md#req-displace) also applies with this pack. A ready knight outside walks any distance along its owner's roads to a corner with one weaker rival knight. The rival moves away and does not die. This uses the one maneuver of the turn, exactly like a move, an attack or chasing the robber, and recruiting closes it.
+In classic Cities games with progress decks, Standard's rule for [displacing a knight](https://github.com/sneat-games/hextlers-ext-standard/blob/main/spec/features/local-match/README.md#req-displace) also applies with this pack. A ready knight outside walks any distance along its owner's roads to a corner with one weaker rival knight. The rival moves away, or returns to the supply if no free corner can be reached. This uses the one maneuver of the turn, exactly like a move, an attack or chasing the robber, and recruiting closes it.
 
 A move never displaces a knight inside a habitation, or one of several knights on a corner. They leave only by an attack, a card or their owner's choice. The attack rules in this document stay as they are.
 
