@@ -27,14 +27,21 @@ def strength(army):
         power += rank
     return power
 
+# specscore:implements feature/conquestor-attack#req:garrison
+# A home holds one knight per level: settlement 1, city 2, metropolis 3.
+# A corner outside holds any number.
+def admits(home, inside, arriving):
+    return not home or inside + arriving <= home
+
 def transfers(s, a, b):
     player = s["p"]
     src, dst = s["sites"][a], s["sites"][b]
     if src[0] != player or dst[0] not in (0, player):
         return []
     army = src[2]
-    choices = [["move", a, b, kid] for kid, _ in army]
-    if len(army) > 1:
+    home, inside = dst[1], len(dst[2])
+    choices = [["move", a, b, kid] for kid, _ in army] if admits(home, inside, 1) else []
+    if len(army) > 1 and admits(home, inside, len(army)):
         choices.append(["move", a, b, 0])
     return choices
 

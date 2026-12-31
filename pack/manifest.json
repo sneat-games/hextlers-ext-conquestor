@@ -1,6 +1,6 @@
 {
   "id": "conquestor",
-  "revision": 3,
+  "revision": 4,
   "provides": ["combat.structure-attacks@1"],
   "requires": ["military.knight-levels@1", "structures.settlements@1", "structures.cities@1"],
   "rule": "conquestor-attack#req:declare",

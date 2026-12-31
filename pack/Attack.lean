@@ -107,7 +107,26 @@ theorem hold (guards : List Nat) (leader : Nat) :
     advance guards leader = none ↔ ∃ g ∈ guards, remaining g > 0 := by
   simp [advance, Nat.pos_iff_ne_zero]
 
+-- specscore:formalizes feature/conquestor-attack#req:garrison
+def admits (home inside arriving : Nat) : Bool := home == 0 || inside + arriving ≤ home
+
+theorem garrisonFits (home inside arriving : Nat) (isHome : 0 < home)
+    (h : admits home inside arriving = true) : inside + arriving ≤ home := by
+  simp [admits] at h
+  omega
+
+theorem fullHome (home inside arriving : Nat) (isHome : 0 < home) (full : home ≤ inside)
+    (someone : 0 < arriving) : admits home inside arriving = false := by
+  simp [admits]
+  omega
+
 def main (args : List String) : IO Unit := do
+  if args == ["garrison"] then
+    for home in [:4] do
+      for inside in [:5] do
+        for arriving in [1:6] do
+          IO.println s!"{home} {inside} {arriving} {admits home inside arriving}"
+    return
   if args == ["siege"] then
     for p in [:49] do
       for b in [:4] do
