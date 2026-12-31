@@ -44,11 +44,19 @@ Execute the embedded pack headlessly with read-only facts. Reject invalid propos
 
 #### REQ: siege
 
-On a player's turn either move one knight by ID or move an entire army one road to a friendly or empty neighbouring site. Join any friendly knights already there. Entering a friendly habitation reinforces its defence. Use a flag showing the sum of all defending ranks. Movement spends a turn and never includes an attack.
+On a player's turn either move one knight by ID or move an entire army one road to a friendly or empty neighbouring site. Join any friendly knights already there. Entering a friendly habitation reinforces its defence, within the limits of a [garrison](#req-garrison). Use a flag showing the sum of all defending ranks. Movement spends a turn and never includes an attack.
 
 Sum all friendly ranks directly connected to the enemy target by one road each. Any player’s road qualifies. A chain never qualifies. Require strictly greater strength than the habitation level plus every defending rank. Metropolises are immune. For a structure also require the selected duel to approve the combined power capped at three against the base target. An override replaces that primitive. Two level-one knights beat a bare settlement. A lone one cannot. Always raze a conquered habitation. Resolve the whole garrison under the field rule.
 
 On their turn any player can instead delete one own road. Lose the piece permanently. Never return it to supply, shift it or refund it. Building a new road later requires a fresh piece. Derive a new menu on every turn.
+
+#### REQ: garrison
+
+Knights start outside, at a corner. A knight can then move into a friendly habitation, which holds one knight per level: a settlement one, a city two and a metropolis three. Count knights, not ranks. A full habitation admits nobody. Offer the move of a whole army only when all of its knights fit. A corner outside holds any number, and leaving a habitation is always possible.
+
+A habitation can become smaller after its knights moved in. For example, the barbarians turn a city with two knights into a settlement. Both knights stay and defend it. No other knight enters until there is room.
+
+The garrison defends its own habitation with every rank, ready or not. Its knights also count as attackers on a target one road away, as before.
 
 #### REQ: field
 
@@ -65,6 +73,10 @@ If any defenders survive, attackers stay put. Otherwise advance the knight with 
 ### AC: siege
 
 **Given** power and defence ranks zero through 48 and bases zero through three, **when** checking all 9,604 combinations, **then** Lean agrees with Starlark. Reject tie, empty-target and demotion mutations. Verify combined adjacent attacks, chain exclusion and permanent road loss.
+
+### AC: garrison
+
+**Given** homes at levels zero through three, zero through four knights inside and one through five arriving, **when** checking all 100 combinations, **then** Lean agrees with Starlark. Reject a mutation that admits any army while one place is free. **When** a level-three knight stands in a settlement, **then** a level-one knight cannot join it. **When** two knights stand beside a city with one knight, **then** either can enter and the pair cannot. Two knights in a settlement can both leave.
 
 ### AC: boundaries
 

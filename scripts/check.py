@@ -80,16 +80,22 @@ def verify(work, host):
             and rows != changed, "Missing tie mutant")
     for mutant in ("demote", "empty"):
         require(run("go", "run", "siege.go", mutant, cwd=work) != rows, mutant)
+    # specscore:verifies feature/conquestor-attack#ac:garrison
+    model = run("lean", "-DwarningAsError=true", "--run", "pack/Attack.lean", "garrison")
+    rows = run("go", "run", "siege.go", "garrison", cwd=work)
+    require(len(rows.splitlines()) == 100 and model.endswith("\n"+rows), "Garrison mismatch")
+    require("2 1 2 true" in run("go", "run", "siege.go", "crowd", cwd=work).splitlines()
+            and "2 1 2 false" in rows.splitlines(), "Missing crowd mutant")
     shutil.copy(ROOT / "scripts/board.star", work)
     run("go", "run", "siege.go", "boards", cwd=work)
     proof = work / "Check.lean"
     proof.write_text((PACK/"Attack.lean").read_text() + "\n" + "\n".join(
-        "#print axioms " + n for n in ("hold", "fieldLoss", "siegeLaw", "cutSupply")))
+        "#print axioms " + n for n in ("hold", "fieldLoss", "siegeLaw", "cutSupply", "garrisonFits", "fullHome")))
     verified = run("lean", "-DwarningAsError=true", proof, cwd=work)
-    for name in ("hold", "fieldLoss", "siegeLaw", "cutSupply"):
+    for name in ("hold", "fieldLoss", "siegeLaw", "cutSupply", "garrisonFits", "fullHome"):
         ax = "propext, Quot.sound" if name == "cutSupply" else "propext, Classical.choice, Quot.sound"
         require(f"'{name}' depends on axioms: [{ax}]" in verified.splitlines(), name)
-    print("9604 strength and loss cells, army examples and three negative controls passed")
+    print("9604 strength and loss cells, 100 garrisons, army examples and four negative controls passed")
     cli = work / "hextler"
 
     def compile_cli():

@@ -32,10 +32,12 @@ func main() {
 		policy = strings.Replace(policy, "rank - 1", "rank - 2", 1)
 	} else if len(os.Args) > 1 && os.Args[1] == "empty" {
 		policy = strings.Replace(policy, "base + guard > 0 and ", "", 1)
-	} else if len(os.Args) > 1 {
+	} else if len(os.Args) > 1 && os.Args[1] == "crowd" {
+		policy = strings.Replace(policy, "inside + arriving <= home", "inside < home", 1)
+	} else if len(os.Args) > 1 && os.Args[1] != "garrison" {
 		policy = strings.Replace(policy, "power > base", "power >= base", 1)
 	}
-	if len(os.Args) > 1 && policy == string(src) {
+	if len(os.Args) > 1 && os.Args[1] != "garrison" && policy == string(src) {
 		panic("mutation failed")
 	}
 	t := &starlark.Thread{Name: "siege"}
@@ -43,6 +45,20 @@ func main() {
 	global, err := starlark.ExecFileOptions(&syntax.FileOptions{}, t, "attack.star", policy, nil)
 	if err != nil {
 		panic(err)
+	}
+	if len(os.Args) > 1 && (os.Args[1] == "garrison" || os.Args[1] == "crowd") {
+		for home := range 4 {
+			for inside := range 5 {
+				for arriving := 1; arriving < 6; arriving++ {
+					v, err := starlark.Call(t, global["admits"], starlark.Tuple{starlark.MakeInt(home), starlark.MakeInt(inside), starlark.MakeInt(arriving)}, nil)
+					if err != nil {
+						panic(err)
+					}
+					fmt.Println(home, inside, arriving, bool(v.Truth()))
+				}
+			}
+		}
+		return
 	}
 	for p := 0; p <= 48; p++ {
 		for b := 0; b <= 3; b++ {
