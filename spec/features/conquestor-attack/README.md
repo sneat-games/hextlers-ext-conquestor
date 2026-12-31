@@ -58,6 +58,14 @@ A habitation can become smaller after its knights moved in. For example, the bar
 
 The garrison defends its own habitation with every rank, ready or not. Its knights also count as attackers on a target one road away, as before.
 
+#### REQ: displace-outside
+
+In classic Cities games with progress decks, Standard's rule for [displacing a knight](https://github.com/sneat-games/hextlers-ext-standard/blob/main/spec/features/local-match/README.md#req-displace) also applies with this pack. A ready knight outside walks any distance along its owner's roads to a corner with one weaker rival knight. The rival moves away and does not die. This uses the one maneuver of the turn, exactly like a move, an attack or chasing the robber, and recruiting closes it.
+
+A move never displaces a knight inside a habitation, or one of several knights on a corner. They leave only by an attack, a card or their owner's choice. The attack rules in this document stay as they are.
+
+For example, Ann's knight of rank two can displace Ben's lone knight of rank one three roads away. She can also defeat it when it stands one road away, and then it dies. She cannot do both in one turn. A second knight beside Ben's makes displacing impossible.
+
 #### REQ: field
 
 An army outside a habitation has defence equal to its combined ranks. Apply the same road, strength and one-action rules, independently of structure overrides. A tie fails. Empty sites are never targets. Apply losses individually to every defeated knight, including garrisons. Rank one dies. Ranks two and three change colour and lose exactly one rank, staying on site with the same ID. Conversion always succeeds. There is no separate knight stock limit.
